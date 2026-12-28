@@ -1,12 +1,12 @@
 # Zeppelin
 
-Zeppelin is a column-based Wayland compositor that glides like #todo niri repo Niri. Its core is written in x86-64 assembly, while the surrounding code is written in Rust.
+Zeppelin is a column-based Wayland compositor that glides like [niri](https://github.com/niri-wm/niri.git). Its core is written in x86-64 assembly, while the surrounding code is written in Rust.
 
 **exclusively written for:** Intel Ivy Bridge (AVX, SSE4.2).
 I'm not expected to run on any other machine.
-Zeppelin also using my own vulkan driver for rendering.
+Zeppelin also using my own intel_hasvk driver for rendering not upstream mesa one.
 
-## Installation "ofc" (NixOS)
+## Simple installation for [NixOS](https://nixos.org/)
 
 ```nix
 # flake.nix
@@ -44,8 +44,8 @@ nix build .#checks.x86_64-linux.{tty,session,beside} -L
 ```
 
 `beside` takes half an hour.
+````
 
 ## License
 
 [MIT](LICENSE). The Share Tech Mono font is licensed under the SIL Open Font License: `assets/ShareTechMono-OFL.txt`.
-````
