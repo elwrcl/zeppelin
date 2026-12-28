@@ -283,6 +283,29 @@ fn outputs_come_and_go() {
     assert!(!log.iter().any(|m| m.id == a));
 }
 
+/// xwayland-satellite passes on the last mode's size when the logical size arrives: if that came first, X11
+/// games would see the previous mode.
+#[test]
+fn mode_change_is_told_mode_first_and_done_last() {
+    let mut d = desk();
+    let b = d.output("B-1");
+    let xdg = d.c.bind(d.ids.registry, 9, "zxdg_output_manager_v1", 3);
+    let logical = d.c.id();
+    d.c.send(xdg, 1, &[logical, b]);
+    d.read();
+    d.log.clear();
+    d.plug(&[A, ("B-1", 1024, 768)]);
+    let log = std::mem::take(&mut d.log);
+    let mine = log.iter().filter(|m| m.id == b || m.id == logical);
+    let told: Vec<_> = mine.map(|m| (m.id, m.op, m.body.clone())).collect();
+    let expected = [
+        (b, 1, vec![3, 1024, 768, 60_000]),
+        (logical, 1, vec![1024, 768]),
+        (b, 2, vec![]),
+    ];
+    assert_eq!(told, expected);
+}
+
 /// Noctalia asks for a screen's logical size if it saw `zxdg_output_manager_v1` before it.
 #[test]
 fn outputs_are_announced_after_everything_else() {

@@ -311,6 +311,29 @@ fn x11_window_appears_and_menu_opens() {
     assert_eq!(d.gpu.validation_errors(), 0);
 }
 
+/// games pick their resolution from this list; it must follow the screen's mode.
+#[test]
+#[ignore = "devShell: xwayland-satellite, xterm, xrandr"]
+fn x11_sees_the_new_mode() {
+    let mut d = desk().with_x11();
+    d.plug(&[("A-1", 1366, 768)]);
+    d.start(&["xterm", "-e", "sleep", "60"]);
+    d.windows(1);
+    let file = std::env::temp_dir().join(format!("zp-xrandr-{}", std::process::id()));
+    let path = file.to_str().unwrap().to_owned();
+    for (w, h) in [(1024, 768), (1280, 720), (1366, 768)] {
+        d.plug(&[("A-1", w, h)]);
+        d.run(1.0);
+        d.start(&["sh", "-c", &format!("xrandr > {path}")]);
+        d.run(1.0);
+        let text = std::fs::read_to_string(&file).unwrap();
+        let now = text.lines().find(|l| l.contains('*')).unwrap_or(&text);
+        let size = now.split_whitespace().next().unwrap_or("");
+        assert_eq!(size, format!("{w}x{h}"), "{text}");
+    }
+    let _ = std::fs::remove_file(file);
+}
+
 #[test]
 #[ignore = "devShell: xwayland-satellite, glxgears; ghostty"]
 fn killing_satellite_keeps_wayland_windows() {

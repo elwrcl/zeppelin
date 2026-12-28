@@ -26,6 +26,7 @@
           # x11 tests (tests/apps.rs)
           xwayland-satellite
           xterm
+          xrandr
           xeyes
           mesa-demos
           xclip

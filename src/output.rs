@@ -132,6 +132,16 @@ impl Outputs {
                 continue;
             }
             let moved = now.at != old.at;
+            // the mode goes before the logical size: xwayland-satellite passes on the size from the last mode
+            // it saw instead of the logical one, and Xwayland would stay one change behind.
+            for o in self.outputs.iter().filter(|o| o.output == old.id) {
+                unsafe {
+                    if moved {
+                        describe_geometry(o.client, o.id, now);
+                    }
+                    describe_mode(o.client, o.id, now);
+                }
+            }
             for o in self.logical.iter().filter(|o| o.output == old.id) {
                 unsafe {
                     if moved {
@@ -141,12 +151,7 @@ impl Outputs {
                 }
             }
             for o in self.outputs.iter().filter(|o| o.output == old.id) {
-                unsafe {
-                    if moved {
-                        describe_geometry(o.client, o.id, now);
-                    }
-                    describe_mode(o.client, o.id, now);
-                }
+                unsafe { described(o.client, o.id) };
             }
         }
         for t in new.iter().filter(|t| t.id.0 > self.last) {
@@ -240,8 +245,12 @@ unsafe fn describe_mode(c: *mut Client, id: u32, t: &Told) {
     let preferred = t.info.modes.first() == Some(&mode);
     let flags = CURRENT | if preferred { PREFERRED } else { 0 };
     let args = [flags, mode.width, mode.height, mode.mhz].map(Arg::from);
+    unsafe { event(c, id, ev::wl_output::MODE, &args) };
+}
+
+/// everything about the screen was said; the client applies it now.
+unsafe fn described(c: *mut Client, id: u32) {
     unsafe {
-        event(c, id, ev::wl_output::MODE, &args);
         if version(c, id) >= 2 {
             event(c, id, ev::wl_output::DONE, &[]);
         }
@@ -287,6 +296,7 @@ pub(crate) unsafe fn bind(c: *mut Client, id: u32, output: OutputId) {
             );
         }
         describe_mode(c, id, t);
+        described(c, id);
         server.outputs.outputs.push(Bound {
             client: c,
             id,
