@@ -11,7 +11,7 @@ use zeppelin::server::Server;
 use zeppelin::session::{self, Options};
 use zeppelin::vk::GpuKind;
 
-const USAGE: &str = "usage: zeppelin [--backend nested|tty] [--card PATH] [--gpu hasvk|llvmpipe] [--validate] [--stats] [--no-rt] [--startup] [--session] [--pacing auto|on|off] [--fault-lose N] [--config FILE] [--mod alt|super] [-- COMMAND ARG...]\n       zeppelin permissions [forget PROGRAM]\n       zeppelin pick\n       zeppelin unlock\n       zeppelin debug\n       zeppelin driver [FILE.so|FILE.json]\n       zeppelin brightness [OUTPUT N|+N|-N]";
+const USAGE: &str = "usage: zeppelin [--backend nested|tty] [--card PATH] [--gpu hasvk|llvmpipe] [--validate] [--stats] [--no-rt] [--startup] [--session] [--pacing auto|on|off] [--fault-lose N] [--config FILE] [--mod alt|super] [-- COMMAND ARG...]\n       zeppelin permissions [forget PROGRAM]\n       zeppelin pick\n       zeppelin unlock\n       zeppelin debug [--text [SECONDS]]\n       zeppelin driver [FILE.so|FILE.json]\n       zeppelin brightness [OUTPUT N|+N|-N]";
 
 /// `$XDG_CONFIG_HOME/zeppelin/config.kdl`
 fn default_path() -> Option<PathBuf> {
@@ -115,7 +115,7 @@ fn run() -> Result<(), String> {
         Some("permissions") => Some(permit::command(&args.collect::<Vec<_>>())?),
         Some("pick") => Some(picker::command()?),
         Some("unlock") => Some(picker::unlock_command()?),
-        Some("debug") => Some(zeppelin::debug::command()?),
+        Some("debug") => Some(zeppelin::debug::command(&args.collect::<Vec<_>>())?),
         Some("driver") => Some(zeppelin::driver::command(&args.collect::<Vec<_>>())?),
         Some("brightness") => Some(zeppelin::brightness::command(&args.collect::<Vec<_>>())?),
         Some("ddcutil") => Some(zeppelin::brightness::ddcutil(&args.collect::<Vec<_>>())?),

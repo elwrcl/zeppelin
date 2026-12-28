@@ -171,6 +171,9 @@ fn anything_on_top_brings_our_frames_back() {
     assert_eq!(d.direct(), None, "on a single screen the indicator is on top");
     d.s.toggle_debug();
     assert!(d.direct().is_some());
+    d.s.watch_debug();
+    assert!(d.direct().is_some(), "measuring does not get in the way");
+    d.s.debug_text().unwrap();
     let b = d.buffer(SIZE, ARGB8888);
     d.show(b);
     assert_eq!(d.direct(), None, "saydam olabilir");

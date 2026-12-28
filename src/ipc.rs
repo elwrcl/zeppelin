@@ -492,6 +492,12 @@ fn handle(server: &mut Server, request: &Value) -> Result<Reply, String> {
             server.toggle_debug();
             json!("Handled")
         }
+        // ours: `zeppelin debug --text`.
+        "DebugWatch" => {
+            server.watch_debug();
+            json!("Handled")
+        }
+        "DebugText" => json!(server.debug_text()?),
         "Unlock" => {
             server.rescue_lock()?;
             json!("Handled")

@@ -1,5 +1,6 @@
 //! debug overlay: the FPS of each screen, our frame's time, and per window the frames
-//! produced and shown. `Mod+F12` or `zeppelin debug` opens and closes it.
+//! produced and shown. `Mod+F12` or `zeppelin debug` opens and closes it. `zeppelin debug --text` measures
+//! without the panel, which would keep a fullscreen window from being shown directly.
 
 use crate::abi::{Rect, Surface};
 use crate::constraints::Constraint;
@@ -21,6 +22,8 @@ use std::sync::Arc;
 const EVERY_NS: u64 = 500_000_000;
 /// a frame that takes longer than this misses the screen's turn.
 const LATE_NS: u64 = 16_666_667;
+/// a measurement nobody came back for ends after this.
+const WATCH_NS: u64 = 60_000_000_000;
 const WIDTH: i32 = 560;
 const LINE: i32 = 20;
 /// windows that don't fit are not written.
@@ -57,11 +60,16 @@ pub struct Report {
     pub windows: Vec<WindowRow>,
 }
 
-struct Panel {
+/// counts frames since `since_ns`.
+struct Meter {
     since_ns: u64,
     outputs: Vec<(OutputId, u32)>,
     counts: Vec<Count>,
     frames: Vec<u64>,
+}
+
+struct Panel {
+    meter: Meter,
     report: Report,
     painted: bool,
     content: Option<Content>,
@@ -71,6 +79,41 @@ struct Panel {
 #[derive(Default)]
 pub struct Debug {
     panel: Option<Panel>,
+    /// `zeppelin debug --text` is measuring.
+    watch: Option<Meter>,
+}
+
+impl Meter {
+    fn new() -> Meter {
+        Meter {
+            since_ns: now_ns(),
+            outputs: Vec::new(),
+            counts: Vec::new(),
+            frames: Vec::new(),
+        }
+    }
+
+    fn shown(&mut self, output: OutputId, trees: &[Vec<*mut Surface>]) {
+        match self.outputs.iter_mut().find(|o| o.0 == output) {
+            Some(o) => o.1 += 1,
+            None => self.outputs.push((output, 1)),
+        }
+        for &surface in trees.iter().flatten() {
+            let s = unsafe { &*surface };
+            match self.counts.iter_mut().find(|c| c.surface == surface) {
+                Some(c) => {
+                    c.shown += (c.stamp != s.changed_ns) as u32;
+                    c.stamp = s.changed_ns;
+                }
+                None => self.counts.push(Count {
+                    surface,
+                    made: s.frames,
+                    shown: 0,
+                    stamp: s.changed_ns,
+                }),
+            }
+        }
+    }
 }
 
 impl Debug {
@@ -84,8 +127,8 @@ impl Debug {
 
     /// our frame took this long.
     pub(crate) fn frame(&mut self, took_ns: u64) {
-        if let Some(p) = &mut self.panel {
-            p.frames.push(took_ns);
+        for m in self.meters() {
+            m.frames.push(took_ns);
         }
     }
 
@@ -97,28 +140,22 @@ impl Debug {
 
     /// the screen's frame went out; the trees visible on it.
     pub(crate) fn shown(&mut self, output: OutputId, trees: &[Vec<*mut Surface>]) {
-        let Some(p) = &mut self.panel else {
-            return;
-        };
-        match p.outputs.iter_mut().find(|o| o.0 == output) {
-            Some(o) => o.1 += 1,
-            None => p.outputs.push((output, 1)),
+        // whoever asked for it is gone.
+        if self
+            .watch
+            .as_ref()
+            .is_some_and(|m| now_ns() - m.since_ns > WATCH_NS)
+        {
+            self.watch = None;
         }
-        for &surface in trees.iter().flatten() {
-            let s = unsafe { &*surface };
-            match p.counts.iter_mut().find(|c| c.surface == surface) {
-                Some(c) => {
-                    c.shown += (c.stamp != s.changed_ns) as u32;
-                    c.stamp = s.changed_ns;
-                }
-                None => p.counts.push(Count {
-                    surface,
-                    made: s.frames,
-                    shown: 0,
-                    stamp: s.changed_ns,
-                }),
-            }
+        for m in self.meters() {
+            m.shown(output, trees);
         }
+    }
+
+    fn meters(&mut self) -> impl Iterator<Item = &mut Meter> {
+        let panel = self.panel.as_mut().map(|p| &mut p.meter);
+        panel.into_iter().chain(&mut self.watch)
     }
 }
 
@@ -155,7 +192,7 @@ fn pointer(server: &Server) -> String {
     )
 }
 
-fn describe(p: &Panel, server: &Server, seconds: f64) -> Report {
+fn describe(p: &Meter, server: &Server, seconds: f64) -> Report {
     let mut out = Report::default();
     let Some(shell) = &server.shell else {
         return out;
@@ -285,6 +322,32 @@ fn paint(r: &Report, t: &Theme) -> Canvas {
     c
 }
 
+fn table(r: &Report) -> String {
+    let mut out = String::new();
+    for (name, (w, h), fps) in &r.outputs {
+        out += &format!("{name:<24}{:<12}{fps:.1} fps\n", format!("{w}x{h}"));
+    }
+    let (middle, most, late) = r.ours;
+    out += &format!(
+        "{:<24}{middle:.1} ms   max {most:.1}   late {late}\n",
+        "zeppelin"
+    );
+    out += &format!("{:<24}{}\n\n", "pointer", r.pointer);
+    out += &format!(
+        "{:<24}{:>7}{:>7}{:>7}  {:<11}buffer\n",
+        "window", "made", "shown", "gpu ms", "size"
+    );
+    for w in &r.windows {
+        let name: String = w.name.chars().take(23).collect();
+        let size = format!("{}x{}", w.size.0, w.size.1);
+        out += &format!(
+            "{name:<24}{:>7.1}{:>7.1}{:>7.1}  {size:<11}{}\n",
+            w.made, w.shown, w.gpu_ms, w.kind
+        );
+    }
+    out
+}
+
 impl Server {
     pub fn toggle_debug(&mut self) {
         self.debug.panel = match self.debug.panel.take() {
@@ -295,10 +358,7 @@ impl Server {
                 None
             }
             None => Some(Panel {
-                since_ns: now_ns(),
-                outputs: Vec::new(),
-                counts: Vec::new(),
-                frames: Vec::new(),
+                meter: Meter::new(),
                 report: Report::default(),
                 painted: false,
                 content: None,
@@ -308,6 +368,20 @@ impl Server {
         self.core.dirty = 1;
     }
 
+    /// starts counting for `debug_text`, without a panel.
+    pub fn watch_debug(&mut self) {
+        self.debug.watch = Some(Meter::new());
+    }
+
+    /// what was counted since `watch_debug`, as a table; the counting ends.
+    pub fn debug_text(&mut self) -> Result<String, String> {
+        let m = self.debug.watch.take();
+        let mut m = m.ok_or("no measurement is running")?;
+        m.counts.retain(|c| self.surfaces().contains(&c.surface));
+        let passed = (now_ns() - m.since_ns).max(1);
+        Ok(table(&describe(&m, self, passed as f64 / 1e9)))
+    }
+
     /// if the time has come, refreshes the numbers and requests the next one.
     pub fn refresh_debug(&mut self) {
         let Some(mut p) = self.debug.panel.take() else {
@@ -315,21 +389,23 @@ impl Server {
         };
         let now = now_ns();
         // the address of a dead surface may be given to another.
-        p.counts.retain(|c| self.surfaces().contains(&c.surface));
-        let passed = now - p.since_ns;
+        p.meter
+            .counts
+            .retain(|c| self.surfaces().contains(&c.surface));
+        let passed = now - p.meter.since_ns;
         if passed >= EVERY_NS {
-            let report = describe(&p, self, passed as f64 / 1e9);
+            let report = describe(&p.meter, self, passed as f64 / 1e9);
             p.painted &= report == p.report;
             p.report = report;
-            p.since_ns = now;
-            p.outputs.clear();
-            p.frames.clear();
-            for c in &mut p.counts {
+            p.meter.since_ns = now;
+            p.meter.outputs.clear();
+            p.meter.frames.clear();
+            for c in &mut p.meter.counts {
                 c.made = unsafe { (*c.surface).frames };
                 c.shown = 0;
             }
         }
-        self.wake_in(p.since_ns + EVERY_NS - now);
+        self.wake_in(p.meter.since_ns + EVERY_NS - now);
         self.debug.panel = Some(p);
     }
 
@@ -375,7 +451,20 @@ impl Server {
     }
 }
 
-/// `zeppelin debug`
-pub fn command() -> Result<String, String> {
-    crate::picker::tell("DebugPanel")
+/// `zeppelin debug [--text [SECONDS]]`
+pub fn command(args: &[String]) -> Result<String, String> {
+    const USAGE: &str = "usage: zeppelin debug [--text [SECONDS]]";
+    let seconds = match args {
+        [] => return crate::picker::tell("DebugPanel"),
+        [flag] if flag == "--text" => 1.0,
+        [flag, n] if flag == "--text" => n.parse().map_err(|_| USAGE)?,
+        _ => return Err(USAGE.into()),
+    };
+    if !(0.1..=50.0).contains(&seconds) {
+        return Err("SECONDS must be between 0.1 and 50".into());
+    }
+    crate::picker::tell("DebugWatch")?;
+    std::thread::sleep(std::time::Duration::from_secs_f64(seconds));
+    let text = crate::picker::ask(&"DebugText".into())?;
+    Ok(text.as_str().unwrap_or_default().to_owned())
 }

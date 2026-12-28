@@ -123,6 +123,36 @@ fn made_and_shown_frames_are_counted_apart() {
 }
 
 #[test]
+fn text_report_counts_without_a_panel() {
+    let mut d = desk();
+    let (_still, busy) = (d.window(), d.window());
+    assert!(d.s.debug_text().is_err(), "nothing was measured");
+    d.s.watch_debug();
+    assert!(!d.s.debug.is_open());
+    d.frame();
+    for _ in 0..6 {
+        for _ in 0..3 {
+            d.commit(busy);
+        }
+        d.frame();
+    }
+    std::thread::sleep(Duration::from_millis(200));
+    let text = d.s.debug_text().unwrap();
+    let rows = text
+        .lines()
+        .skip_while(|l| !l.starts_with("window"))
+        .skip(1);
+    let rows: Vec<Vec<&str>> = rows.map(|l| l.split_whitespace().rev().collect()).collect();
+    assert_eq!(rows.len(), 2, "{text}");
+    // from the right: buffer, size, gpu, shown, made.
+    let number = |t: &str| t.parse::<f64>().unwrap();
+    let (made, shown) = (number(rows[0][4]), number(rows[0][3]));
+    assert!((made / shown - 3.0).abs() < 0.1, "{text}");
+    assert_eq!(rows[0][..2], ["SHM", "64x64"]);
+    assert!(d.s.debug_text().is_err(), "the measurement is over");
+}
+
+#[test]
 fn users_own_f12_is_kept() {
     let mut d = desk();
     let (config, _) = Config::parse("binds { Mod+F12 { close-window; }; }").unwrap();
