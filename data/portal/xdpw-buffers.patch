@@ -1,0 +1,10 @@
+
+--- a/include/pipewire_screencast.h
++++ b/include/pipewire_screencast.h
+@@ -3,5 +3,5 @@
+
+ #include "screencast_common.h"
+
+-#define XDPW_PWR_BUFFERS 2
++#define XDPW_PWR_BUFFERS 4
+ #define XDPW_PWR_BUFFERS_MIN 2

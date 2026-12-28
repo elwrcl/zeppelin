@@ -1,0 +1,11 @@
+[test-groups]
+gpu = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = 'binary(/^(capture|picker|prompt|render|compose|import|content|lost|scanout|grab|shell|binds|live)$/)'
+test-group = 'gpu'
+slow-timeout = { period = "30s", terminate-after = 2 }
+
+[[profile.default.overrides]]
+filter = 'binary(apps)'
+test-group = 'gpu'

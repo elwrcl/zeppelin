@@ -1,0 +1,226 @@
+{
+ "FocusedOutput": {
+  "name": "EKRAN-1",
+  "make": "deneme",
+  "model": "deneme",
+  "serial": null,
+  "physical_size": [
+   340,
+   190
+  ],
+  "modes": [
+   {
+    "width": 1366,
+    "height": 768,
+    "refresh_rate": 60059,
+    "is_preferred": true
+   }
+  ],
+  "current_mode": 0,
+  "is_custom_mode": false,
+  "vrr_supported": false,
+  "vrr_enabled": false,
+  "logical": {
+   "x": 0,
+   "y": 0,
+   "width": 1366,
+   "height": 768,
+   "scale": 1.0,
+   "transform": "Normal"
+  }
+ },
+ "Outputs": {
+  "EKRAN-1": {
+   "name": "EKRAN-1",
+   "make": "deneme",
+   "model": "deneme",
+   "serial": null,
+   "physical_size": [
+    340,
+    190
+   ],
+   "modes": [
+    {
+     "width": 1366,
+     "height": 768,
+     "refresh_rate": 60059,
+     "is_preferred": true
+    }
+   ],
+   "current_mode": 0,
+   "is_custom_mode": false,
+   "vrr_supported": false,
+   "vrr_enabled": false,
+   "logical": {
+    "x": 0,
+    "y": 0,
+    "width": 1366,
+    "height": 768,
+    "scale": 1.0,
+    "transform": "Normal"
+   }
+  }
+ },
+ "Windows": [
+  {
+   "id": 2,
+   "title": "pencere 0",
+   "app_id": "uygulama",
+   "pid": 100,
+   "workspace_id": 2,
+   "is_focused": false,
+   "is_floating": false,
+   "is_urgent": false,
+   "layout": {
+    "pos_in_scrolling_layout": [
+     1,
+     1
+    ],
+    "tile_size": [
+     1920.0,
+     1040.0
+    ],
+    "window_size": [
+     1920,
+     1040
+    ],
+    "tile_pos_in_workspace_view": null,
+    "window_offset_in_tile": [
+     0.0,
+     0.0
+    ]
+   },
+   "focus_timestamp": {
+    "secs": 1800,
+    "nanos": 776393492
+   }
+  },
+  {
+   "id": 3,
+   "title": "pencere 1",
+   "app_id": "uygulama",
+   "pid": 101,
+   "workspace_id": 3,
+   "is_focused": false,
+   "is_floating": false,
+   "is_urgent": false,
+   "layout": {
+    "pos_in_scrolling_layout": [
+     1,
+     1
+    ],
+    "tile_size": [
+     1366.0,
+     734.0
+    ],
+    "window_size": [
+     1366,
+     734
+    ],
+    "tile_pos_in_workspace_view": null,
+    "window_offset_in_tile": [
+     0.0,
+     0.0
+    ]
+   },
+   "focus_timestamp": {
+    "secs": 209,
+    "nanos": 353498298
+   }
+  }
+ ],
+ "FocusedWindow": {
+  "id": 2,
+  "title": "pencere 0",
+  "app_id": "uygulama",
+  "pid": 100,
+  "workspace_id": 2,
+  "is_focused": false,
+  "is_floating": false,
+  "is_urgent": false,
+  "layout": {
+   "pos_in_scrolling_layout": [
+    1,
+    1
+   ],
+   "tile_size": [
+    1920.0,
+    1040.0
+   ],
+   "window_size": [
+    1920,
+    1040
+   ],
+   "tile_pos_in_workspace_view": null,
+   "window_offset_in_tile": [
+    0.0,
+    0.0
+   ]
+  },
+  "focus_timestamp": {
+   "secs": 1800,
+   "nanos": 776393492
+  }
+ },
+ "Workspaces": [
+  {
+   "id": 5,
+   "idx": 2,
+   "name": null,
+   "output": "EKRAN-1",
+   "is_urgent": false,
+   "is_active": false,
+   "is_focused": false,
+   "active_window_id": null
+  },
+  {
+   "id": 2,
+   "idx": 1,
+   "name": null,
+   "output": "EKRAN-1",
+   "is_urgent": false,
+   "is_active": true,
+   "is_focused": false,
+   "active_window_id": 2
+  },
+  {
+   "id": 1,
+   "idx": 1,
+   "name": null,
+   "output": "EKRAN-1",
+   "is_urgent": false,
+   "is_active": true,
+   "is_focused": true,
+   "active_window_id": null
+  },
+  {
+   "id": 4,
+   "idx": 3,
+   "name": null,
+   "output": "EKRAN-1",
+   "is_urgent": false,
+   "is_active": false,
+   "is_focused": false,
+   "active_window_id": null
+  },
+  {
+   "id": 3,
+   "idx": 2,
+   "name": null,
+   "output": "EKRAN-1",
+   "is_urgent": false,
+   "is_active": false,
+   "is_focused": false,
+   "active_window_id": 3
+  }
+ ],
+ "KeyboardLayouts": {
+  "names": [
+   "Turkish"
+  ],
+  "current_idx": 0
+ },
+ "OverviewState": {
+  "is_open": false
+ }
+}

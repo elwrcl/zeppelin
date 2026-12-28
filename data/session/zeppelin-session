@@ -1,0 +1,30 @@
+#!/bin/sh
+if [ "${1:-}" != --login ]; then
+    case "${SHELL##*/}" in
+        sh | bash | zsh | dash | ksh) exec "$SHELL" -l -c 'exec "$0" --login' "$0" ;;
+        *) exec /bin/sh -l -c 'exec "$0" --login' "$0" ;;
+    esac
+fi
+
+for unit in zeppelin.service niri.service; do
+    if systemctl --user -q is-active "$unit"; then
+        echo "zeppelin-session: $unit is already running" >&2
+        exit 1
+    fi
+done
+
+export PATH="$PATH:@out@/libexec/zeppelin"
+
+systemctl --user reset-failed
+systemctl --user import-environment 2>/dev/null # all of them; its warning is ignored on purpose
+if command -v dbus-update-activation-environment >/dev/null; then
+    dbus-update-activation-environment --all
+fi
+
+systemctl --user --wait start zeppelin.service
+status=$?
+
+systemctl --user start --job-mode=replace-irreversibly zeppelin-shutdown.target
+systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY NIRI_SOCKET \
+    XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE
+exit $status

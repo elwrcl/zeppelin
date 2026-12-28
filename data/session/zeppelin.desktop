@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Zeppelin
+Comment=Scrollable-tiling Wayland compositor
+Exec=zeppelin-session
+Type=Application
+DesktopNames=zeppelin

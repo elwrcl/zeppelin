@@ -1,0 +1,5 @@
+# ~/.config/xdg-desktop-portal-wlr/config
+[screencast]
+max_fps=60
+chooser_type=simple
+chooser_cmd=zeppelin pick

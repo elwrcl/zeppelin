@@ -1,0 +1,183 @@
+input {
+    keyboard {
+        xkb {
+            layout "tr"
+            model ""
+            rules ""
+            variant ""
+        }
+        repeat-delay 250
+        repeat-rate 35
+        track-layout "global"
+    }
+    touchpad {
+        tap
+        natural-scroll
+        click-method "clickfinger"
+        scroll-factor 0.500000
+    }
+    mouse {
+        accel-speed 0.000000
+        accel-profile "flat"
+    }
+    focus-follows-mouse max-scroll-amount="0%"
+}
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+prefer-no-csd
+layout {
+    gaps 5
+    struts {
+        left -5
+        right -5
+        top -5
+        bottom -5
+    }
+    focus-ring { off; }
+    border { off; }
+    default-column-width { proportion 1.000000; }
+    preset-column-widths {
+        proportion 0.333330
+        proportion 0.500000
+        proportion 0.666670
+    }
+    center-focused-column "never"
+}
+cursor {
+    xcursor-theme "default"
+    xcursor-size 24
+}
+environment {
+    DISPLAY ":0"
+    "ELECTRON_OZONE_PLATFORM_HINT" "auto"
+    "GDK_BACKEND" "wayland,x11"
+    "MESA_GLSL_VERSION_OVERRIDE" "460"
+    "MESA_GL_VERSION_OVERRIDE" "4.6"
+    "QT_QPA_PLATFORM" "wayland;xcb"
+    TERMINAL "ghostty"
+    "WGPU_ALLOW_UNDERLYING_NONCOMPLIANT_ADAPTER" "1"
+}
+binds {
+    Alt+F10 repeat=false { spawn "valw" "gamebar" "save"; }
+    Alt+F9 repeat=false { spawn "valw" "gamebar" "record"; }
+    Alt+Z repeat=false { spawn "valw" "gamebar" "toggle"; }
+    Ctrl+Alt+Delete { spawn-sh "noctalia msg panel-toggle session"; }
+    Ctrl+Mod+Down { focus-workspace-down; }
+    Ctrl+Mod+Left { focus-column-left; }
+    Ctrl+Mod+Right { focus-column-right; }
+    Ctrl+Mod+Shift+Down { move-window-to-workspace-down; }
+    Ctrl+Mod+Shift+Left { move-column-left; }
+    Ctrl+Mod+Shift+Right { move-column-right; }
+    Ctrl+Mod+Shift+Up { move-window-to-workspace-up; }
+    Ctrl+Mod+Up { focus-workspace-up; }
+    Ctrl+Mod+WheelScrollDown cooldown-ms=150 { focus-column-left; }
+    Ctrl+Mod+WheelScrollUp cooldown-ms=150 { focus-column-right; }
+    Ctrl+Shift+Escape { spawn "ghostty" "-e" "sudo" "btop"; }
+    Mod+0 { focus-workspace 10; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Alt+Space { toggle-window-floating; }
+    Mod+Alt+V { spawn "pavucontrol"; }
+    Mod+D { maximize-column; }
+    Mod+Down { focus-window-down; }
+    Mod+E { spawn "nautilus"; }
+    Mod+F { fullscreen-window; }
+    Mod+Left { focus-column-left; }
+    Mod+P { spawn-sh "noctalia msg panel-toggle control-center"; }
+    Mod+Q { close-window; }
+    Mod+Return { spawn "ghostty"; }
+    Mod+Right { focus-column-right; }
+    Mod+Shift+0 { move-window-to-workspace 10; }
+    Mod+Shift+1 { move-window-to-workspace 1; }
+    Mod+Shift+2 { move-window-to-workspace 2; }
+    Mod+Shift+3 { move-window-to-workspace 3; }
+    Mod+Shift+4 { move-window-to-workspace 4; }
+    Mod+Shift+5 { move-window-to-workspace 5; }
+    Mod+Shift+6 { move-window-to-workspace 6; }
+    Mod+Shift+7 { move-window-to-workspace 7; }
+    Mod+Shift+8 { move-window-to-workspace 8; }
+    Mod+Shift+9 { move-window-to-workspace 9; }
+    Mod+Shift+B { spawn "playerctl" "previous"; }
+    Mod+Shift+Down { move-window-down; }
+    Mod+Shift+L { spawn-sh "noctalia msg lock"; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+N { spawn "playerctl" "next"; }
+    Mod+Shift+P { spawn "playerctl" "play-pause"; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+S { spawn "valw" "region"; }
+    Mod+Shift+Up { move-window-up; }
+    Mod+Shift+V { spawn-sh "noctalia msg panel-toggle clipboard"; }
+    Mod+Shift+W { spawn "valw" "window"; }
+    Mod+Shift+Z { spawn "valw" "zoom"; }
+    Mod+Space { spawn-sh "noctalia msg panel-toggle launcher"; }
+    Mod+Tab { toggle-overview; }
+    Mod+Up { focus-window-up; }
+    Mod+W { spawn "firefox"; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Mod+Z { spawn "zeditor"; }
+    Print { spawn "valw" "screen"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "noctalia msg volume-down"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_SOURCE@" "toggle"; }
+    XF86AudioMute allow-when-locked=true { spawn-sh "noctalia msg volume-mute"; }
+    XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }
+    XF86MonBrightnessDown { spawn-sh "noctalia msg brightness-down"; }
+    XF86MonBrightnessUp { spawn-sh "noctalia msg brightness-up"; }
+}
+spawn-at-startup "noctalia"
+spawn-at-startup "valw" "backdrop"
+spawn-at-startup "valw" "gamebar"
+window-rule {
+    match title="Open File.*"
+    open-floating true
+}
+window-rule {
+    match title="Save As.*"
+    open-floating true
+}
+window-rule {
+    match title="File Upload.*"
+    open-floating true
+}
+window-rule {
+    match app-id="pavucontrol"
+    default-column-width { fixed 800; }
+    open-floating true
+}
+window-rule {
+    match title="(?i)picture.in.picture"
+    open-floating true
+}
+window-rule {
+    match app-id="steam"
+    open-floating true
+}
+window-rule {
+    match app-id="steam" title="Steam"
+    open-floating false
+}
+window-rule {
+    match app-id="steam" title="^notificationtoasts_.*"
+    open-floating true
+    open-focused false
+    default-floating-position relative-to="bottom-right" x=0 y=0
+}
+layer-rule {
+    match namespace="^noctalia-backdrop"
+    place-within-backdrop true
+}
+layer-rule {
+    match namespace="^valw-backdrop$"
+    place-within-backdrop true
+}
+animations { slowdown 0.800000; }

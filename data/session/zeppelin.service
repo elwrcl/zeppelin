@@ -1,0 +1,17 @@
+[Unit]
+Description=Zeppelin Wayland compositor
+BindsTo=graphical-session.target
+Before=graphical-session.target
+Wants=graphical-session-pre.target xdg-desktop-autostart.target
+After=graphical-session-pre.target
+Before=xdg-desktop-autostart.target
+
+[Service]
+Slice=session.slice
+LimitRTPRIO=1
+Type=notify
+ExecStart=@out@/bin/zeppelin --session
+Restart=no
+WatchdogSec=20
+TimeoutAbortSec=5
+TimeoutStopSec=10
