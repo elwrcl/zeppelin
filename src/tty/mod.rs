@@ -17,7 +17,7 @@ use crate::backend::{Backend, GpuOptions, Mode, OutputInfo};
 use crate::binds::notify;
 use crate::compose::{self, BACKGROUND, CursorImage};
 use crate::config::{Config, OutputConfig};
-use crate::dmabuf::XRGB8888;
+use crate::dmabuf::{ARGB8888, XRGB8888};
 use crate::input::{Emergency, HostInput, Urgent, route};
 use crate::render_thread::{Job, Presented, Presenter};
 use crate::screens::OutputId;
@@ -867,7 +867,10 @@ impl Tty {
         let heads = self.heads.iter().filter(|_| on);
         let of = |h: &Head| {
             let modifiers = &h.plan.overlay.as_ref()?.modifiers;
-            let all = modifiers.iter().map(|&m| (XRGB8888, m));
+            // Xwayland looks a window's layouts up as `ARGB8888` even when its buffers are opaque; without it
+            // x11 programs get the full list and pick a layout the layer can't scan.
+            let all = [XRGB8888, ARGB8888].into_iter();
+            let all = all.flat_map(|f| modifiers.iter().map(move |&m| (f, m)));
             Some((h.id, all.collect()))
         };
         server.scanout = heads.filter_map(of).collect();
