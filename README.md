@@ -11,8 +11,8 @@ Zeppelin also using my own intel_hasvk driver for rendering not upstream mesa on
 ```nix
 # flake.nix
 inputs.zeppelin = {
-  url = “github:elwrcl/zeppelin”;
-  inputs.nixpkgs.follows = “nixpkgs”;
+  url = "github:elwrcl/zeppelin";
+  inputs.nixpkgs.follows = "nixpkgs";
 };
 
 # NixOS module
@@ -30,12 +30,13 @@ If the file does not exist, `src/default-config.kdl` is used; shortcuts are loca
 
 ## Testing
 
-````sh
+```sh
 nix develop -c cargo run --release -- -- vkcube --wsi wayland
 nix develop -c cargo nextest run
 nix develop -c cargo nextest run --test live --run-ignored all   # opens a window
 nix develop -c cargo nextest run --test apps --run-ignored all   # ghostty, wine, noctalia... headless
 nix develop -c cargo clippy --all-targets -- -D warnings
+```
 
 The actual screen, login, and lock are tested on a virtual machine:
 
@@ -44,7 +45,6 @@ nix build .#checks.x86_64-linux.{tty,session,beside} -L
 ```
 
 `beside` takes half an hour.
-````
 
 ## License
 
